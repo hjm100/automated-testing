@@ -1,0 +1,72 @@
+# 登录模块配置
+
+# 模块基本信息
+module:
+  name: "login"
+  description: "登录页面SQL注入测试模块"
+
+# 页面配置
+page:
+  url: "https://worktile.com/signin"  # 登录页面URL
+
+# 元素选择器
+selectors:
+  username: "body > app-root > charm-app > app-signin > app-team-signin > app-single > app-single-body > div > div:nth-child(3) > app-team-signin-mobile-password > form > thy-form-group:nth-child(1) > div > input"  # 用户名输入框选择器
+  password: "body > app-root > charm-app > app-signin > app-team-signin > app-single > app-single-body > div > div:nth-child(3) > app-team-signin-mobile-password > form > thy-form-group:nth-child(2) > div > thy-input > input"  # 密码输入框选择器
+  login_button: "body > app-root > charm-app > app-signin > app-team-signin > app-single > app-single-body > div > div:nth-child(3) > app-team-signin-mobile-password > form > thy-form-group-footer > div > div > button"  # 登录按钮选择器
+  error_message: "body > app-root > charm-app > app-signin > app-team-signin > app-single > app-single-body > div > div:nth-child(3) > app-team-signin-mobile-password > form > thy-form-group-error > div > thy-alert > div > span"  # 错误信息选择器（请根据实际页面修改）
+
+# 测试用例配置
+test_cases:
+  # 逻辑测试
+  logical_test:
+    - name: "逻辑测试 - OR条件注入1"
+      username: "linyu' OR '1'='1'"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+    
+    - name: "逻辑测试 - OR条件注入2"
+      username: "OR \"\"=\""
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+  
+  # 简单注入测试
+  simple_injection:
+    - name: "简单注入测试 - 单引号注释"
+      username: "linyu' --"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+  
+  # 联合查询测试
+  union_query:
+    - name: "联合查询测试 - UNION SELECT"
+      username: "'UNION SELECT 1, 2, 3--"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+  
+  # 基于时间的盲注
+  time_based_blind:
+    - name: "基于时间的盲注 - SLEEP函数"
+      username: "'AND IF (1=1, SLEEP (5), 0) --"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+  
+  # 布尔型盲注
+  boolean_based_blind:
+    - name: "布尔型盲注 - 正常条件"
+      username: "' AND 1=1--"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+    
+    - name: "布尔型盲注 - 异常条件"
+      username: "' AND 1=2--"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+  
+  # 报错注入
+  error_based:
+    - name: "报错注入 - 版本信息提取"
+      username: "'AND (SELECT 1 FROM (SELECT COUNT(*), CONCAT((SELECT @@version), 0x3a, FLOOR (RAND (0) *2))x FROM INFORMATION_SCHEMA. TABLES GROUP BY x)a) --"
+      password: "test123"
+      expected_output: "帐号或密码输入有误"
+

@@ -1,0 +1,28 @@
+# 全局配置
+# 适用于所有测试模块的通用配置
+
+# 浏览器配置
+browser:
+  headless: true  # 是否使用无头模式
+  timeout: 30000  # 超时时间（毫秒）
+  viewport:
+    width: 1920
+    height: 1080
+
+# 测试执行配置
+test:
+  wait_after_action: 2000  # 操作后等待时间（毫秒）
+  screenshot_format: "png"  # 截图格式：png 或 jpeg
+
+# 输出配置
+output:
+  base_dir: "tests"  # 测试输出基础目录
+  reports_dir: "reports"  # 报告保存目录（截图保存在报告目录下的 screenshots 子目录）
+  logs_dir: "logs"  # 日志保存目录
+
+# 日志配置
+logging:
+  level: "INFO"  # 日志级别：DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  console_output: true  # 是否输出到控制台
+
