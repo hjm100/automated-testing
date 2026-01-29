@@ -53,13 +53,24 @@ class ReportGenerator:
         failed = sum(1 for r in results if r['status'] == 'FAILED')
         errors = sum(1 for r in results if r['status'] == 'ERROR')
         
+        # 判断是否为性能压测模块
+        is_performance_module = self.module_name == 'performance'
+        
+        # 根据模块类型设置标题和报告类型
+        if is_performance_module:
+            report_title = f"性能压测报告 - {self.module_name}"
+            page_title = "性能压测报告"
+        else:
+            report_title = f"SQL注入测试报告 - {self.module_name}"
+            page_title = "SQL注入自动化测试报告"
+        
         html_content = f"""
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQL注入测试报告 - {self.module_name}</title>
+    <title>{report_title}</title>
     <style>
         body {{
             font-family: Arial, sans-serif;
@@ -138,6 +149,21 @@ class ReportGenerator:
             padding: 2px 6px;
             border-radius: 3px;
         }}
+        .url-link {{
+            font-family: monospace;
+            color: #1976d2;
+            text-decoration: none;
+            word-break: break-all;
+        }}
+        .url-link:hover {{
+            text-decoration: underline;
+        }}
+        .page-title {{
+            font-weight: normal;
+            color: #666;
+            max-width: 300px;
+            word-break: break-word;
+        }}
         .screenshot {{
             max-width: 300px;
             max-height: 200px;
@@ -181,7 +207,7 @@ class ReportGenerator:
 </head>
 <body>
     <div class="container">
-        <h1>SQL注入自动化测试报告 - {self.module_name}</h1>
+        <h1>{page_title} - {self.module_name}</h1>
         <p>生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
         
         <div class="summary">
@@ -206,6 +232,23 @@ class ReportGenerator:
         <table>
             <thead>
                 <tr>
+"""
+        
+        # 根据模块类型生成不同的表头
+        if is_performance_module:
+            html_content += """
+                    <th>测试名称</th>
+                    <th>访问链接</th>
+                    <th>页面标题</th>
+                    <th>访问状态</th>
+                    <th>页面截图</th>
+                    <th>消息</th>
+                </tr>
+            </thead>
+            <tbody>
+"""
+        else:
+            html_content += """
                     <th>测试名称</th>
                     <th>用户名输入</th>
                     <th>预期输出</th>
@@ -237,11 +280,26 @@ class ReportGenerator:
                 relative_path = f"screenshots/{filename}"
                 screenshot_html = f'<img src="{relative_path}" class="screenshot" onclick="openModal(\'{relative_path}\')" alt="截图">'
             
-            html_content += f"""
+            # 根据模块类型生成不同的表格行
+            if is_performance_module:
+                url = result.get('url', '')
+                title = result.get('title', '未知')
+                html_content += f"""
                 <tr>
                     <td class="test-name">{result['test_name']}</td>
-                    <td><span class="username">{result['username']}</span></td>
-                    <td>{result['expected_output']}</td>
+                    <td><a href="{url}" target="_blank" class="url-link">{url}</a></td>
+                    <td class="page-title">{title}</td>
+                    <td class="{status_class}">{result['status']}</td>
+                    <td>{screenshot_html}</td>
+                    <td>{result['message']}</td>
+                </tr>
+"""
+            else:
+                html_content += f"""
+                <tr>
+                    <td class="test-name">{result['test_name']}</td>
+                    <td><span class="username">{result.get('username', '')}</span></td>
+                    <td>{result.get('expected_output', '')}</td>
                     <td class="{status_class}">{result['status']}</td>
                     <td>{screenshot_html}</td>
                     <td>{result['message']}</td>

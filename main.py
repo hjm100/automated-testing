@@ -12,6 +12,7 @@ from src.core.config_loader import ConfigLoader
 from src.core.browser_manager import BrowserManager
 from src.core.logger import setup_logger
 from src.modules.login_module import LoginModule
+from src.modules.performance_module import PerformanceModule
 from src.utils.report_generator import ReportGenerator
 
 
@@ -20,6 +21,10 @@ MODULE_REGISTRY = {
     'login': {
         'class': LoginModule,
         'description': '登录页面SQL注入测试模块'
+    },
+    'performance': {
+        'class': PerformanceModule,
+        'description': '结构化页面详情网站性能压测模块'
     }
     # 未来可以在这里添加更多模块
     # 'register': {

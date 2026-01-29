@@ -1,0 +1,30 @@
+# 性能压测模块配置
+
+# 模块基本信息
+module:
+  name: "performance"
+  description: "结构化页面详情网站性能压测模块"
+
+# 页面配置
+page:
+  # URL模板，{id} 会被随机生成的ID替换
+  url_template: "http://localhost:3000/insights/{id}"
+  # 随机ID生成配置
+  id_generator:
+    # ID长度
+    length: 24
+    # ID字符集（小写字母和数字）
+    charset: "abcdefghijklmnopqrstuvwxyz0123456789"
+
+# 压测配置
+performance:
+  # 总访问链接数量
+  total_requests: 5000
+  # 并发标签页数量（这5000个链接会被分配到这些标签页中访问）
+  concurrent_tabs: 5
+  # 页面加载超时时间（毫秒）
+  page_load_timeout: 30000
+  # 等待页面数据展示的时间（毫秒）
+  wait_for_data_display: 3000
+  # 是否等待网络空闲
+  wait_for_network_idle: true
